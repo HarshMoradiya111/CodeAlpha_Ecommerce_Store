@@ -1,46 +1,141 @@
-const phaseItems = [
-  'Products, cart, checkout, and orders',
-  'Auth with JWT and protected routes',
-  'MongoDB-backed models and API structure',
-  'Frontend pages and cart state in later phases',
-];
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { CartProvider, useCart } from './context/CartContext';
+import HomePage from './pages/HomePage';
+import ProductPage from './pages/ProductPage';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import AuthPage from './pages/AuthPage';
+import OrdersPage from './pages/OrdersPage';
+
+function Shell({ children }) {
+  const { user, isAuthenticated, logout } = useAuth();
+  const { totalItems } = useCart();
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <Link className="brand" to="/">
+          CodeAlpha Store
+        </Link>
+        <nav className="nav-links">
+          <NavLink to="/">Home</NavLink>
+          <NavLink to="/cart">Cart ({totalItems})</NavLink>
+          <NavLink to="/orders">Orders</NavLink>
+        </nav>
+        <div className="auth-links">
+          {isAuthenticated ? (
+            <>
+              <span className="user-chip">{user?.name}</span>
+              <button className="secondary-button compact" onClick={logout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="secondary-button compact" to="/login">
+                Login
+              </Link>
+              <Link className="primary-button compact" to="/register">
+                Register
+              </Link>
+            </>
+          )}
+        </div>
+      </header>
+
+      <main className="page-shell">{children}</main>
+    </div>
+  );
+}
+
+function RequireAuth({ children }) {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <Shell>
+            <HomePage />
+          </Shell>
+        }
+      />
+      <Route
+        path="/product/:id"
+        element={
+          <Shell>
+            <ProductPage />
+          </Shell>
+        }
+      />
+      <Route
+        path="/cart"
+        element={
+          <Shell>
+            <CartPage />
+          </Shell>
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <Shell>
+            <RequireAuth>
+              <CheckoutPage />
+            </RequireAuth>
+          </Shell>
+        }
+      />
+      <Route
+        path="/orders"
+        element={
+          <Shell>
+            <RequireAuth>
+              <OrdersPage />
+            </RequireAuth>
+          </Shell>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <Shell>
+            <AuthPage />
+          </Shell>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <Shell>
+            <AuthPage />
+          </Shell>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
 function App() {
   return (
-    <main className="page-shell">
-      <section className="hero-card">
-        <p className="eyebrow">CodeAlpha Internship</p>
-        <h1>CodeAlpha Ecommerce Store</h1>
-        <p className="intro">
-          Phase 1 scaffold is ready. The repository is organized for Express,
-          MongoDB, and a React frontend so the later phases can focus on models,
-          APIs, and UI work instead of setup churn.
-        </p>
-        <div className="status-row">
-          <span className="status-pill">Phase 1 complete</span>
-          <span className="status-note">Awaiting your confirmation to continue to Phase 2</span>
-        </div>
-      </section>
-
-      <section className="info-grid">
-        <article className="info-card">
-          <h2>Backend</h2>
-          <p>Express server with MongoDB connection wiring and a health endpoint.</p>
-        </article>
-        <article className="info-card">
-          <h2>Frontend</h2>
-          <p>React + Vite starter prepared for the e-commerce UI in later phases.</p>
-        </article>
-        <article className="info-card">
-          <h2>Next work</h2>
-          <ul>
-            {phaseItems.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </article>
-      </section>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
