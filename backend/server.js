@@ -3,6 +3,10 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
 
+const User = require('./models/User');
+const Product = require('./models/Product');
+const Order = require('./models/Order');
+
 const app = express();
 const port = process.env.PORT || 5000;
 const mongoUri = process.env.MONGO_URI;
@@ -36,5 +40,11 @@ async function startServer() {
     process.exit(1);
   }
 }
+
+app.locals.models = {
+  User,
+  Product,
+  Order,
+};
 
 startServer();
