@@ -3,9 +3,9 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-const User = require('./models/User');
-const Product = require('./models/Product');
-const Order = require('./models/Order');
+const authRoutes = require('./routes/auth');
+const productRoutes = require('./routes/products');
+const orderRoutes = require('./routes/orders');
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -14,6 +14,10 @@ const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 
 app.use(cors({ origin: clientUrl }));
 app.use(express.json());
+
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'CodeAlpha Ecommerce Store API' });
@@ -40,11 +44,5 @@ async function startServer() {
     process.exit(1);
   }
 }
-
-app.locals.models = {
-  User,
-  Product,
-  Order,
-};
 
 startServer();
