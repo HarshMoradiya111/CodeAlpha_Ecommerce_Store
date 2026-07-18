@@ -36,10 +36,15 @@ function AuthPage() {
     <section className="auth-shell">
       <div className="auth-card">
         <div className="auth-tabs">
-          <button className={mode === 'login' ? 'tab active' : 'tab'} onClick={() => setMode('login')}>
+          <button
+            type="button"
+            className={mode === 'login' ? 'tab active' : 'tab'}
+            onClick={() => setMode('login')}
+          >
             Login
           </button>
           <button
+            type="button"
             className={mode === 'register' ? 'tab active' : 'tab'}
             onClick={() => setMode('register')}
           >
